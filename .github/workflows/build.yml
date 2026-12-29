@@ -1,0 +1,18 @@
+name: Gerar IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - run: xcodebuild -project Sportiline.xcodeproj -scheme Sportiline -configuration Release -sdk iphoneos -derivedDataPath out CODE_SIGNING_ALLOWED=NO build
+      - run: |
+          mkdir Payload
+          cp -r out/Build/Products/Release-iphoneos/Sportiline.app Payload/
+          zip -r Sportiline.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sportiline
+          path: Sportiline.ipa
